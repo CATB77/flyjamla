@@ -706,7 +706,7 @@ for(const k in LVLS){const L=LVLS[k],f=v=>Math.round(v*LK);L.len0=L.len;L.time0=
 // v22: play order (internal level ids stay stable: 1-6 freeway, 7 K-Town, 8 DTLA, 9 Beverly Hills); progress = unlocked positions
 const ORDER=[1,2,7,3,8,4,9,5,6,12,10],NLV=11,POS=k=>{const i=ORDER.indexOf(k);return i>=0?i+1:k===11?ORDER.indexOf(6)+1:0;},KAT=p=>ORDER[clamp(p,1,NLV)-1];
 let SEL=1,UNL=1;try{const v3=localStorage.getItem('r405_unl93'),v=localStorage.getItem('r405_unl9');if(v3!=null)UNL=clamp(+v3||1,1,NLV);else if(v!=null){const o=+v||1;UNL=clamp(o>10?o-1:o,1,NLV);localStorage.setItem('r405_unl93',UNL);}else{const old=Math.max(1,Math.min(6,+localStorage.getItem('r405_unlocked')||1));let m=1;for(let k=1;k<=old;k++)m=Math.max(m,POS(k));UNL=m;localStorage.setItem('r405_unl93',UNL);}}catch(e){}
-const BUILD='v101',TEST_BUILD=true;UNL=NLV; // v50: every level open for everyone
+const BUILD='v102',TEST_BUILD=true;UNL=NLV; // v50: every level open for everyone
 {const m=/[?&]level=(\d+)/.exec(location.search);if(m){const n=+m[1];if(LVLS[n])setTimeout(()=>{if(state.mode=='title'){SEL=POS(n);startLevel(n,LVLS[n].subs?+(new URLSearchParams(location.search).get('sub')||1):undefined);}},60);}}
 function unlock(p){UNL=Math.min(NLV,Math.max(UNL,p));try{localStorage.setItem('r405_unl93',UNL);}catch(e){}}
 function GH(x){if(LV==3)return (48*Math.sin(x/1150)+26*Math.sin(x/430+1.3))*(x<1200?x/1200:1);const H=LVLS[LV].hills;return H?hillH(x,H):0;}
@@ -6912,7 +6912,7 @@ function f86Notice(text){if(state.f86){state.f86.notice=text;state.f86.noticeT=3
 newGame=function(lv,mode){F86base.newGame(lv,mode);if(LV===1&&state.sub85){state.f86={n:state.sub85.n,tip:6.5,scan:0,dc:-1,penalties:0,droneCD:0,jumped:false,landed:false,wait:0,warnings:{}};f86Warm();}};
 function f86Black(){if(!f86Active()||state.f86.n!==2)return 0;const x=state.x,[a,b]=F86.black;if(x<a||x>b)return 0;let k=Math.min(1,(x-a)/340,(b-x)/400);if(x<a+900)k*=.55+.45*(Math.sin((x-a)*.041)>-.15?1:0);return k;}
 function f86Drone(i){const a=[23900,25000][i],ph=state.time*.63+i*2.8;return {x:a+Math.sin(ph*.7)*190,w:126+Math.sin(ph)*140,r:53};}
-function f86SafeTraffic(s){s.cars=s.cars.filter(c=>c.x+c.len<24300||c.x>29600);if(s.obs)s.obs=s.obs.filter(o=>(o.x1||o.x0||o.x||0)<24000||(o.x0||o.x||0)>29600);}
+function f86SafeTraffic(s){s.cars=s.cars.filter(c=>c.x+c.len<24300||c.x>28200);if(s.obs)s.obs=s.obs.filter(o=>(o.x1||o.x0||o.x||0)<24000||(o.x0||o.x||0)>28300);}
 function f86Launch(s){const f=s.f86;f.jumped=true;f.jump={x0:25800,x1:27600};s.gravT=s.zgT=s.floatT=0;s.gravCD=Math.max(s.gravCD,3);s.air=true;s.crest=true;s.y=36;s.vy=500;s.v=Math.max(760,s.v);s.lane=3;s.lw=252;s.lwv=0;s.ang=s.flipTgt=s.brl=s.brlTgt=0;s.jumpBuf=false;hold=false;s.charge=0;s.shake=7;SFX.jump(.6);f86Notice('RAMP LAUNCH · CLEAR THE WORK ZONE');}
 function f86Tick(dt){const s=state,f=s.f86;if(!f86Active()||s.mode!=='play')return;f.tip=Math.max(0,f.tip-dt);f.noticeT=Math.max(0,(f.noticeT||0)-dt);const x=s.x;
  if(f.n===2){if(x>13900&&!f.warnings.black){f.warnings.black=1;f86Notice('TUNNEL POWER FAILURE · HEADLIGHTS + CYAN EXIT LIGHTS');}}
@@ -6972,7 +6972,7 @@ isoOpp=function(c,x){if(F87.on){const m=MODELS[c.type],w=OPPW[c.ol],wd=iWD(c.typ
 LAX84hooks.te=TEw;LAX84hooks.opp=isoOpp;
 newGame=function(lv,mode){F87BASE.newGame(lv,mode);F87.on=false;if(LV===1&&state.sub85){const seen=new Set();for(const c of state.cars){if(seen.has(c.type))continue;seen.add(c.type);const m=MODELS[c.type],wd=iWD(c.type);f87Pool(m.L/2+22,wd/2+16,'rgba(0,0,0,1)');f87Pool(m.L/2+20,wd/2+14,'rgba(0,0,0,1)');}}};
 // Stable in-place corridor compaction avoids 240 short-lived arrays/sec during the jump.
-f86SafeTraffic=function(s){let j=0;for(let i=0;i<s.cars.length;i++){const c=s.cars[i];if(c.x+c.len<24300||c.x>29600)s.cars[j++]=c;}s.cars.length=j;if(s.obs){j=0;for(let i=0;i<s.obs.length;i++){const o=s.obs[i];if((o.x1||o.x0||o.x||0)<24000||(o.x0||o.x||0)>29600)s.obs[j++]=o;}s.obs.length=j;}};
+f86SafeTraffic=function(s){let j=0;for(let i=0;i<s.cars.length;i++){const c=s.cars[i];if(c.x+c.len<24300||c.x>28200)s.cars[j++]=c;}s.cars.length=j;if(s.obs){j=0;for(let i=0;i<s.obs.length;i++){const o=s.obs[i];if((o.x1||o.x0||o.x||0)<24000||(o.x0||o.x||0)>28300)s.obs[j++]=o;}s.obs.length=j;}};
 window.FJPerf87=F87;
 // Pickups retain their exact onscreen shadow, tether, rotating bolt and glow.
 F87BASE.bolt=drawBolt;F87.stats.bolts=0;
@@ -11362,7 +11362,7 @@ function ramp101(lo,hi,a,b){
 // (2) The x-scripted 1-3 ramp jump: reshape the path so the rise keeps its original length and the descent
 //     stretches to LEV101.ramp x longer (2.5x). Gentle hover bob near the top, fading before touchdown.
 // Zap-falls, crest bumps, ceiling/zero-g drives are untouched.
-const LEV101={fall:.34,land:.42,bob:5,ramp:2.5};
+const LEV101={fall:.55,land:.7,bob:4,ramp:1.5};
 (function(){
 const K=LEV101.fall;
 // (1) physics descent
@@ -11388,5 +11388,16 @@ function lev101U(s,f){
  s._lev101={p,q,y,xE};
  return p;
 }
+
+// ===== v102 · thruster fuel drains 4x faster (t225u/t226u) =====
+// A full tank lasts 25% as long. Implemented as burn-rate x4 on the FU0 base (climb, jump cost j0/j1, flip/roll trick,
+// under-deck gravity drive g) so the difficulty scaling (applyDiffFU) still applies and the gauge still reads 100% when full.
+// Refills are unchanged: ground regen 2.5/s, sky regen 1.4/s, bolt pickups +25 (absolute amounts, so relative to the faster
+// burn they refill 4x less flight time). Low-fuel warning thresholds (low 20, trick 5) and gmin 10 unchanged.
+const FUEL102={burn:4};
+(function(){
+ for(const k of ['climb','j0','j1','trick','g'])FU0[k]=FU0[k]*FUEL102.burn;
+ if(typeof applyDiffFU==='function')applyDiffFU();
+})();
 
 </script></body></html>
