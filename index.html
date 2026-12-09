@@ -706,7 +706,7 @@ for(const k in LVLS){const L=LVLS[k],f=v=>Math.round(v*LK);L.len0=L.len;L.time0=
 // v22: play order (internal level ids stay stable: 1-6 freeway, 7 K-Town, 8 DTLA, 9 Beverly Hills); progress = unlocked positions
 const ORDER=[1,2,7,3,8,4,9,5,6,12,10],NLV=11,POS=k=>{const i=ORDER.indexOf(k);return i>=0?i+1:k===11?ORDER.indexOf(6)+1:0;},KAT=p=>ORDER[clamp(p,1,NLV)-1];
 let SEL=1,UNL=1;try{const v3=localStorage.getItem('r405_unl93'),v=localStorage.getItem('r405_unl9');if(v3!=null)UNL=clamp(+v3||1,1,NLV);else if(v!=null){const o=+v||1;UNL=clamp(o>10?o-1:o,1,NLV);localStorage.setItem('r405_unl93',UNL);}else{const old=Math.max(1,Math.min(6,+localStorage.getItem('r405_unlocked')||1));let m=1;for(let k=1;k<=old;k++)m=Math.max(m,POS(k));UNL=m;localStorage.setItem('r405_unl93',UNL);}}catch(e){}
-const BUILD='v100',TEST_BUILD=true;UNL=NLV; // v50: every level open for everyone
+const BUILD='v101',TEST_BUILD=true;UNL=NLV; // v50: every level open for everyone
 {const m=/[?&]level=(\d+)/.exec(location.search);if(m){const n=+m[1];if(LVLS[n])setTimeout(()=>{if(state.mode=='title'){SEL=POS(n);startLevel(n,LVLS[n].subs?+(new URLSearchParams(location.search).get('sub')||1):undefined);}},60);}}
 function unlock(p){UNL=Math.min(NLV,Math.max(UNL,p));try{localStorage.setItem('r405_unl93',UNL);}catch(e){}}
 function GH(x){if(LV==3)return (48*Math.sin(x/1150)+26*Math.sin(x/430+1.3))*(x<1200?x/1200:1);const H=LVLS[LV].hills;return H?hillH(x,H):0;}
@@ -1686,7 +1686,7 @@ function update(dt){state.dtL=dt;
   if(s.gravT>0){s.vy+=((CEIL_Y-s.y)*6-s.vy)*Math.min(1,dt*5);s.y+=s.vy*dt;if(ISOV()&&s.y>CEIL_Y){s.y=CEIL_Y;if(s.vy>0)s.vy=0;}s.ang+=((ISOV()?0:-Math.PI)-s.ang)*Math.min(1,dt*5);s.spin=0;}
   else if(s.zgT>0){const zy=LV==2&&inTunnel(s.x+60)?120:ZGY;s.vy+=((zy+Math.sin(s.time*2.6)*7-s.y)*4.5-s.vy)*Math.min(1,dt*3.5);s.y+=s.vy*dt;if(Math.random()<dt*40)part(s.x+rnd(0,130),s.y+rnd(-6,40),rnd(-60,60),rnd(-40,40),'#c9b0ff',rnd(.4,.9),rnd(4,9));}
   else if(s.crest){s.vy-=2200*dt;s.y+=s.vy*dt;}else airPhys(s,dt);if(s.vy<0&&s.y>40&&Math.random()<dt*14)for(const wx of curCar().jets)part(s.x+wx,s.y-6,rnd(-30,30),rnd(-260,-160),'#cff6ff',rnd(.3,.6),rnd(5,9));if(s.gdrop){for(const c of byLane[pl])if(s.x+125>c.x&&s.x-5<c.x+c.len){const h=carH(c)+16;if(s.y<h){s.y=h;if(s.vy<0)s.vy=0;}}}
-  if(s.floatT<=0&&!(s.gravT>0)&&!(s.zgT>0)&&!s.crest&&s.vy<0&&s.y<170&&s.crashT<=0){if(!s.landing){s.landing=true;if(s.airT>.45)SFX.retro();}const want=-(28+s.y*0.85);s.vy+=(want-s.vy)*Math.min(1,dt*5);
+  if(s.floatT<=0&&!(s.gravT>0)&&!(s.zgT>0)&&!s.crest&&s.vy<0&&s.y<170&&s.crashT<=0){if(!s.landing){s.landing=true;if(s.airT>.45)SFX.retro();}const want=-(28+s.y*0.85)*((typeof LEV101!=='undefined'&&!s.zapFall)?LEV101.land:1);s.vy+=(want-s.vy)*Math.min(1,dt*5);
    if(s.y<90&&Math.random()<dt*50){const sd=Math.random()<.5?-1:1;part(s.x+60+sd*rnd(10,40),0,sd*rnd(150,380),rnd(5,40),'#d6f2fb',rnd(.7,1.4),rnd(10,22));}}
   if(!(s.gravT>0)&&s.crashT<=0){if(s.flipTgt==null)s.flipTgt=0;const d=s.flipTgt-s.ang,rate=12.5;s.ang+=Math.sign(d)*Math.min(Math.abs(d),rate*dt);}{const rv=Math.floor(Math.abs(s.ang)/TAU+0.5);if(rv>(s.lastRev||0)){s.lastRev=rv;SFX.flip();}}
   if(!(s.gravT>0)&&s.crashT<=0){const d=(s.brlTgt||0)-(s.brl||0),rate=11;s.brl=(s.brl||0)+Math.sign(d)*Math.min(Math.abs(d),rate*dt);}
@@ -5063,8 +5063,8 @@ function speedLines(vw){const s=state;const a=clamp((s.v-550)/300,0,1);if(a<=0)r
 
 // ===== v57: police helicopter — shows up at random when you fly too high (levels 1-9) =====
 function heliTick(dt){const s=state;if(LV==10)return;zapFallTick(dt);let H=s.heli;if(!H)H=s.heli={st:'off',cd:4,lock:0,lowT:0,t:0,warn:0};const D=DF();
- const live=s.mode=='play'&&s.introT>=2.2&&!(s.towT>0)&&!s.towPend,high=live&&(s.y>D.hy||wwOn());H.high=high;
- if(H.st=='off'){H.cd-=dt;if(high&&H.cd<=0&&Math.random()<D.heli*dt&&!(dtlaOn()&&state.dtla&&state.dtla.phase>=2)){H.st='on';H.t=0;H.lock=0;H.lowT=0;H.sx=null;H.n=(H.n||0)+1;H.paT=.15;H.pa2=0;H.lk=0;H.wp='idle';H.wT=1.7;H.wf=0;msg('🚁⚡ SHOCK CHOPPER! STAY LOW!');}return;}
+ const live=s.mode=='play'&&s.introT>=2.2&&!(s.towT>0)&&!s.towPend,high=live&&(s.y>D.hy)&&!wwOn();H.high=high;
+ if(H.st=='off'){H.cd-=dt;if(high&&!wwOn()&&H.cd<=0&&Math.random()<D.heli*dt&&!(dtlaOn()&&state.dtla&&state.dtla.phase>=2)){H.st='on';H.t=0;H.lock=0;H.lowT=0;H.sx=null;H.n=(H.n||0)+1;H.paT=.15;H.pa2=0;H.lk=0;H.wp='idle';H.wT=1.7;H.wf=0;msg('🚁⚡ SHOCK CHOPPER! STAY LOW!');}return;}
  H.t+=dt;if(H.st=='out'){if(H.wp=='fire'){H.wf+=dt;if(H.wf>.42)H.wp='idle';}if(H.t>3){H.st='off';H.cd=D.cd;H.lock=0;H.wp='idle';}return;}
  if(!live){if(s.mode!='play'||s.towT>0){H.st='out';H.t=0;try{SFX.heliAway();}catch(e){}}return;}
  try{if(H.paT>0){H.paT-=dt;if(H.paT<=0)SFX.heliPA(1);}}catch(e){}
@@ -6754,7 +6754,7 @@ isoGround=function(xmin,xmax,vw){if(LV!==1)return LAX84base.ground(xmin,xmax,vw)
  const aa=Math.max(xmin,26100);if(xmax>aa){lax84Ribbon(aa,xmax,338,420,0,'#9aada7');lax84Ribbon(aa,xmax,331,337,0,'#cf6d5d');}
  for(const cx of [27750,33300,37050])if(cx>xmin&&cx<xmax){ctx.fillStyle='#e7eee1';ctx.beginPath();for(let w=-35;w<305;w+=28)iQuadP(cx,cx+58,w,w+14,0);ctx.fill();}
  // The airport's last 5850 units become a landscaped, signed loop, not eight freeway lanes.
- const la=Math.max(xmin,33150),lb=Math.min(xmax,LEVEL+60);if(lb>la){lax84Ribbon(la,lb,-360,-74,0,'#5c8a78');lax84Ribbon(la,lb,-360,-351,0,'#cbd1b9');lax84Ribbon(la,lb,-82,-74,0,'#cbd1b9');
+ const la=Math.max(xmin,33150),lb=xmax;if(lb>la){lax84Ribbon(la,lb,-360,-74,0,'#5c8a78');lax84Ribbon(la,lb,-360,-351,0,'#cbd1b9');lax84Ribbon(la,lb,-82,-74,0,'#cbd1b9');
   for(let x=Math.ceil(la/350)*350;x<lb;x+=350){const X=ipx(x,-210),Y=ipy(x,-210,0);ctx.fillStyle='#37694e';ctx.beginPath();ctx.ellipse(X,Y-6,27,10,-.2,0,TAU);ctx.fill();ctx.fillStyle='#8fb878';ctx.beginPath();ctx.ellipse(X-6,Y-9,18,6,-.2,0,TAU);ctx.fill();}
   for(const [x,l] of [[33600,0],[34050,1],[34650,1],[35550,2],[36150,3],[36750,3],[37650,3]])if(x>la-80&&x<lb+80)lxArrowG(x,l*ILW,'#b0efd3',1);
   for(const [x,w,word] of [[33750,0,'LOOP'],[35550,168,'DEPARTURES'],[37500,252,'EXIT']])if(x>xmin&&x<xmax)lxLegend(x,w,word,'#e5efe0');
@@ -6848,7 +6848,7 @@ function sub85LaxInit(s,n){s.lax84={section:n-1,bannerT:0,seen:[true,true,true],
 function sub85Ground(xmin,xmax,vw){const n=sub85N(),T=TH();ctx.save();ctx.beginPath();ctx.rect(-400,IO.hz,vw+800,1600);ctx.clip();ctx.fillStyle=T.g[1];ctx.fillRect(-400,IO.hz,vw+800,1600);lax84Ribbon(xmin,xmax,-2500,-375,0,T.lot);lax84Ribbon(xmin,xmax,340,2500,0,T.slope);lax84Ribbon(xmin,xmax,-355,-74,0,shade(T.road,.02));lax84Ribbon(xmin,xmax,-72,335,0,T.road);lax84Ribbon(xmin,xmax,315,335,0,T.slope2);
  ctx.fillStyle='#eee8cf';ctx.beginPath();for(let x=Math.floor(xmin/115)*115;x<xmax;x+=115){for(const w of [42,126,210])iQuadP(x,x+48,w-1.5,w+1.5,0);if(n!==3||x<30000)for(const w of [-154,-238])iQuadP(x,x+48,w-1.5,w+1.5,0);}ctx.fill();lax84Ribbon(xmin,xmax,-50,-46,0,'#e2bd54');lax84Ribbon(xmin,xmax,301,305,0,'#eeedda');
  if(n===2)for(const a of [3500,11000,20700,29600]){const lo=Math.max(xmin,a),hi=Math.min(xmax,a+4000);if(hi>lo){lax84Ribbon(lo,hi,336,443,0,'#777b78');ctx.fillStyle='#e7dbb2';ctx.beginPath();for(let x=Math.ceil(lo/90)*90;x<hi;x+=90)iQuadP(x,x+24,350,435,0);ctx.fill();}}
- if(n===3){lax84Ribbon(xmin,xmax,338,420,0,'#9aada7');lax84Ribbon(xmin,xmax,331,337,0,'#cf6d5d');for(const x of [8100,16400,25100,32300,36500])if(x>xmin&&x<xmax){ctx.fillStyle='#e7eee1';ctx.beginPath();for(let w=-35;w<305;w+=28)iQuadP(x,x+58,w,w+14,0);ctx.fill();}const a=Math.max(xmin,30000),b=Math.min(xmax,LEVEL+60);if(b>a){lax84Ribbon(a,b,-360,-74,0,'#5c8a78');lax84Ribbon(a,b,-360,-351,0,'#cbd1b9');lax84Ribbon(a,b,-82,-74,0,'#cbd1b9');for(let x=Math.ceil(a/420)*420;x<b;x+=420){ctx.fillStyle='#37694e';ctx.beginPath();ctx.ellipse(ipx(x,-210),ipy(x,-210,0)-6,27,10,-.2,0,TAU);ctx.fill();}for(const [x,l] of [[30300,0],[31200,0],[32300,1],[33700,1],[35000,2],[36600,3],[37600,3]])if(x>a-80&&x<b+80)lxArrowG(x,l*ILW,'#b0efd3',1);for(const [x,w,word] of [[30600,0,'LOOP'],[34800,168,'DEPARTURES'],[37600,252,'EXIT']])if(x>xmin&&x<xmax)lxLegend(x,w,word,'#e5efe0');}lxRampG(xmin,xmax);}
+ if(n===3){lax84Ribbon(xmin,xmax,338,420,0,'#9aada7');lax84Ribbon(xmin,xmax,331,337,0,'#cf6d5d');for(const x of [8100,16400,25100,32300,36500])if(x>xmin&&x<xmax){ctx.fillStyle='#e7eee1';ctx.beginPath();for(let w=-35;w<305;w+=28)iQuadP(x,x+58,w,w+14,0);ctx.fill();}const a=Math.max(xmin,30000),b=xmax;if(b>a){lax84Ribbon(a,b,-360,-74,0,'#5c8a78');lax84Ribbon(a,b,-360,-351,0,'#cbd1b9');lax84Ribbon(a,b,-82,-74,0,'#cbd1b9');for(let x=Math.ceil(a/420)*420;x<b;x+=420){ctx.fillStyle='#37694e';ctx.beginPath();ctx.ellipse(ipx(x,-210),ipy(x,-210,0)-6,27,10,-.2,0,TAU);ctx.fill();}for(const [x,l] of [[30300,0],[31200,0],[32300,1],[33700,1],[35000,2],[36600,3],[37600,3]])if(x>a-80&&x<b+80)lxArrowG(x,l*ILW,'#b0efd3',1);for(const [x,w,word] of [[30600,0,'LOOP'],[34800,168,'DEPARTURES'],[37600,252,'EXIT']])if(x>xmin&&x<xmax)lxLegend(x,w,word,'#e5efe0');}lxRampG(xmin,xmax);}
  for(const [a,b] of LVLS[1].tunnels){const lo=Math.max(a,xmin),hi=Math.min(b,xmax);if(hi>lo)lax84Ribbon(lo,hi,-72,335,0,'rgba(10,20,35,.24)');}
  if(LEVEL>xmin&&LEVEL<xmax){ctx.fillStyle='#d5f7df';ctx.beginPath();for(let k=0;k<14;k++)if(k%2)iQuadP(LEVEL-50,LEVEL-20,-45+k*25,-20+k*25,0);ctx.fill();}
  isoGroundTail(xmin,xmax,vw);ctx.restore();}
@@ -6912,14 +6912,14 @@ function f86Notice(text){if(state.f86){state.f86.notice=text;state.f86.noticeT=3
 newGame=function(lv,mode){F86base.newGame(lv,mode);if(LV===1&&state.sub85){state.f86={n:state.sub85.n,tip:6.5,scan:0,dc:-1,penalties:0,droneCD:0,jumped:false,landed:false,wait:0,warnings:{}};f86Warm();}};
 function f86Black(){if(!f86Active()||state.f86.n!==2)return 0;const x=state.x,[a,b]=F86.black;if(x<a||x>b)return 0;let k=Math.min(1,(x-a)/340,(b-x)/400);if(x<a+900)k*=.55+.45*(Math.sin((x-a)*.041)>-.15?1:0);return k;}
 function f86Drone(i){const a=[23900,25000][i],ph=state.time*.63+i*2.8;return {x:a+Math.sin(ph*.7)*190,w:126+Math.sin(ph)*140,r:53};}
-function f86SafeTraffic(s){s.cars=s.cars.filter(c=>c.x+c.len<24300||c.x>28200);if(s.obs)s.obs=s.obs.filter(o=>(o.x1||o.x0||o.x||0)<24000||(o.x0||o.x||0)>28300);}
+function f86SafeTraffic(s){s.cars=s.cars.filter(c=>c.x+c.len<24300||c.x>29600);if(s.obs)s.obs=s.obs.filter(o=>(o.x1||o.x0||o.x||0)<24000||(o.x0||o.x||0)>29600);}
 function f86Launch(s){const f=s.f86;f.jumped=true;f.jump={x0:25800,x1:27600};s.gravT=s.zgT=s.floatT=0;s.gravCD=Math.max(s.gravCD,3);s.air=true;s.crest=true;s.y=36;s.vy=500;s.v=Math.max(760,s.v);s.lane=3;s.lw=252;s.lwv=0;s.ang=s.flipTgt=s.brl=s.brlTgt=0;s.jumpBuf=false;hold=false;s.charge=0;s.shake=7;SFX.jump(.6);f86Notice('RAMP LAUNCH · CLEAR THE WORK ZONE');}
 function f86Tick(dt){const s=state,f=s.f86;if(!f86Active()||s.mode!=='play')return;f.tip=Math.max(0,f.tip-dt);f.noticeT=Math.max(0,(f.noticeT||0)-dt);const x=s.x;
  if(f.n===2){if(x>13900&&!f.warnings.black){f.warnings.black=1;f86Notice('TUNNEL POWER FAILURE · HEADLIGHTS + CYAN EXIT LIGHTS');}}
  else if(f.n===3){d89Tick(s,f,x,dt);if(x>22400&&x<27600){f86SafeTraffic(s);if(!f.warnings.closure){f.warnings.closure=1;f86Notice('AIRPORT CLOSURE · MERGE RIGHT TO CONSTRUCTION RAMP');}
    if(!f.jumped&&x>25350){if(s.lane!==3||s.lw<228){s.x=Math.min(s.x,25430);s.v=Math.min(s.v,250);f.wait+=dt;if(f.wait>1.4){s.lane=3;f86Notice('RAMP ASSIST · RIGHT LANE');}}else f.wait=0;if(s.x>=25800){f86Launch(s);}}
   }
-  if(f.jump){const u=clamp((s.x-f.jump.x0)/(f.jump.x1-f.jump.x0),0,1);s.air=true;s.crest=true;s.gravT=s.floatT=s.zgT=0;s.y=36*(1-u)+250*Math.sin(Math.PI*u);s.v=Math.max(s.v,760);s.vy=(250*Math.PI*Math.cos(Math.PI*u)-36)*s.v/1800;s.ang=s.flipTgt=s.brl=s.brlTgt=s.roll=0;s.jumpBuf=false;s.amG=Math.max(s.amG||0,.15);if(u>=1){f.jump=null;f.landed=true;s.y=s.vy=0;s.air=s.crest=false;s.ang=s.pitch=0;s.suspV=60;s.shake=5;s.rings=(s.rings||[]).concat([{x:s.x+60,w:s.lw,r:20,l:1}]);addPts(500,'other','CLOSURE CLEARED +500','#8df7d0');SFX.land();}}
+  if(f.jump){const u=lev101U(s,f);s.air=true;s.crest=true;s.gravT=s.floatT=s.zgT=0;s.y=(s._lev101&&typeof LEV101!=='undefined')?s._lev101.y:36*(1-u)+250*Math.sin(Math.PI*u);s.v=Math.max(s.v,760);s.vy=(250*Math.PI*Math.cos(Math.PI*u)-36)*s.v/1800;s.ang=s.flipTgt=s.brl=s.brlTgt=s.roll=0;s.jumpBuf=false;s.amG=Math.max(s.amG||0,.15);if(u>=1){f.jump=null;f.landed=true;s.y=s.vy=0;s.air=s.crest=false;s.ang=s.pitch=0;s.suspV=60;s.shake=5;s.rings=(s.rings||[]).concat([{x:s.x+60,w:s.lw,r:20,l:1}]);addPts(500,'other','CLOSURE CLEARED +500','#8df7d0');SFX.land();}}
  }
 }
 update=function(dt){const s=state,f=s.f86;if(f86Active()&&s.mode==='play'&&f.jump){s.air=true;s.crest=true;s.y=Math.max(s.y,30);s.amG=Math.max(s.amG||0,.15);f86SafeTraffic(s);}F86base.update(dt);if(state===s)f86Tick(dt);};
@@ -6929,7 +6929,7 @@ function f86Cone(x,w){const X=ipx(x,w),Y=ipy(x,w,0);if(F87.on&&!f87Rect(X-15,Y-3
 function f86Road(lo,hi){if(!f86Active())return;const s=state,f=s.f86;
  if(f.n===3){const [a,b,c,d,e]=F86.ramp;if(hi<a-1500||lo>e+500)return;
   for(let x=Math.max(Math.ceil(lo/100)*100,23600);x<Math.min(hi,b);x+=100){const w=clamp((x-23600)/(b-23600),0,1)*250-42;f86Cone(x,w);}
-  const r0=Math.max(lo,a),r1=Math.min(hi,b);if(r1>r0){ctx.fillStyle='#b99151';iPoly([[r0,207,0],[r1,207,(r1-a)/(b-a)*36],[r1,305,(r1-a)/(b-a)*36],[r0,305,(r0-a)/(b-a)*36]]);ctx.fill();ctx.strokeStyle='#f6e7a0';ctx.lineWidth=3;for(const w of [210,302]){ctx.beginPath();ctx.moveTo(ipx(r0,w),ipy(r0,w,(r0-a)/(b-a)*36));ctx.lineTo(ipx(r1,w),ipy(r1,w,(r1-a)/(b-a)*36));ctx.stroke();}for(let x=Math.ceil(r0/85)*85;x<r1;x+=85)lxArrowG(x,252,'#e8fff0',.8);}
+  if(typeof ramp101==='function')ramp101(lo,hi,a,b);
   const z0=Math.max(lo,c),z1=Math.min(hi,d);if(z1>z0){lax84Ribbon(z0,z1,-50,310,0,'#222c34');for(let x=Math.ceil(z0/170)*170;x<z1;x+=170){ctx.fillStyle='#6c6250';iPoly([[x,-30,2],[x+95,15,3],[x+55,85,8],[x-10,45,5]]);ctx.fill();ctx.fillStyle='#ce9945';iQuad(x,x+38,150,290,2);ctx.fill();}}
   for(const x of [c,d])if(x>lo-80&&x<hi+80){iBox(x,x+25,-50,312,0,45,'#e7ddba','#9b7751','#b88b50');for(let w=-40;w<300;w+=35){ctx.fillStyle='#35383b';iFaceX(x-1,w,w+17,5,39);ctx.fill();}}
   if(e>lo&&d<hi){lax84Ribbon(Math.max(lo,d+100),Math.min(hi,e+400),207,306,1,'rgba(123,244,200,.13)');for(let x=Math.max(d+130,Math.ceil(lo/160)*160);x<Math.min(hi,e+400);x+=160)lxArrowG(x,252,'#9af4d0',1);}
@@ -6972,7 +6972,7 @@ isoOpp=function(c,x){if(F87.on){const m=MODELS[c.type],w=OPPW[c.ol],wd=iWD(c.typ
 LAX84hooks.te=TEw;LAX84hooks.opp=isoOpp;
 newGame=function(lv,mode){F87BASE.newGame(lv,mode);F87.on=false;if(LV===1&&state.sub85){const seen=new Set();for(const c of state.cars){if(seen.has(c.type))continue;seen.add(c.type);const m=MODELS[c.type],wd=iWD(c.type);f87Pool(m.L/2+22,wd/2+16,'rgba(0,0,0,1)');f87Pool(m.L/2+20,wd/2+14,'rgba(0,0,0,1)');}}};
 // Stable in-place corridor compaction avoids 240 short-lived arrays/sec during the jump.
-f86SafeTraffic=function(s){let j=0;for(let i=0;i<s.cars.length;i++){const c=s.cars[i];if(c.x+c.len<24300||c.x>28200)s.cars[j++]=c;}s.cars.length=j;if(s.obs){j=0;for(let i=0;i<s.obs.length;i++){const o=s.obs[i];if((o.x1||o.x0||o.x||0)<24000||(o.x0||o.x||0)>28300)s.obs[j++]=o;}s.obs.length=j;}};
+f86SafeTraffic=function(s){let j=0;for(let i=0;i<s.cars.length;i++){const c=s.cars[i];if(c.x+c.len<24300||c.x>29600)s.cars[j++]=c;}s.cars.length=j;if(s.obs){j=0;for(let i=0;i<s.obs.length;i++){const o=s.obs[i];if((o.x1||o.x0||o.x||0)<24000||(o.x0||o.x||0)>29600)s.obs[j++]=o;}s.obs.length=j;}};
 window.FJPerf87=F87;
 // Pickups retain their exact onscreen shadow, tether, rotating bolt and glow.
 F87BASE.bolt=drawBolt;F87.stats.bolts=0;
@@ -7241,7 +7241,7 @@ function wwOppTick(s,dt){if(!s.wwOpp||!s.opp)return;const W=s.ww,stop=W&&(W.tow|
 function wwHeli(){const s=state;if(LV===10)return;let H=s.heli;if(!H)H=s.heli={st:'off',cd:4,lock:0,lowT:0,t:0,warn:0};
  if(H.st!=='on'){H.st='on';H.t=0;H.lock=0;H.sx=null;H.n=(H.n||0)+1;H.paT=.15;H.pa2=0;H.lk=0;H.wp='idle';H.wT=1.4;H.wf=0;}H.lowT=0;}
 function wwBank(s,amt,txt,col){const W=s.ww;amt=Math.round(amt);if(amt>0&&!s.scoredWin){s.score=(s.score||0)+amt;s.sb.ww=(s.sb.ww||0)+amt;}W.bankT=2.2;W.bankTxt=txt.replace('{p}',fmtN(Math.max(0,amt)));W.bankCol=col;}
-function wwStart(s){const W=s.ww;W.on=true;W.t=0;W.mult=1;W.lastM=1;W.pot=0;W.nearN=0;W.runs++;s.sb.wwN=(s.sb.wwN||0)+1;wwHeli();msg('WRONG WAY! MEGA BONUS');s.msgT=1.2;try{SFX.horn();SFX.horn();SFX.multUp&&SFX.multUp(2);}catch(e){}}
+function wwStart(s){const W=s.ww;W.on=true;W.t=0;W.mult=1;W.lastM=1;W.pot=0;W.nearN=0;W.runs++;s.sb.wwN=(s.sb.wwN||0)+1;msg('WRONG WAY! MEGA BONUS');s.msgT=1.2;try{SFX.horn();SFX.horn();SFX.multUp&&SFX.multUp(2);}catch(e){}}
 function wwEndSafe(s){const W=s.ww;W.on=false;if(W.pot>0){wwBank(s,W.pot*WW90.escape,'BANKED +{p} · CLEAN ESCAPE +25%','#8dffb0');try{SFX.win&&0;SFX.multUp&&SFX.multUp(6);}catch(e){}}W.pot=0;W.mult=1;}
 function wwEndCrash(s){const W=s.ww;W.on=false;const sv=W.pot*WW90.salvage;wwBank(s,sv,sv>0?'STREAK LOST · 50% SALVAGED +{p}':'WRONG-WAY STREAK LOST','#ff8a7a');W.pot=0;W.mult=1;W.cr=1;W.towPend=1;W.crX=null;
  const H=s.heli;if(H&&H.st==='on'){H.st='out';H.t=0;H.lock=0;H.wp='idle';try{SFX.heliAway();}catch(e){}}}
@@ -7286,7 +7286,7 @@ function wwTick(s,dt){const W=s.ww;if(!W)return;if(W.bankT>0)W.bankT-=dt;if(W.wa
  if(!W.on)return;
  W.t+=dt;const m=Math.min(WW90.maxM,1+Math.floor(W.t/WW90.step)+Math.floor(W.nearN/3));if(m>W.lastM){W.lastM=m;try{SFX.multUp&&SFX.multUp(Math.min(8,m));}catch(e){}scorePop('WRONG WAY x'+m+'!','#ff6a5a',{big:1,h:s.y+150});}W.mult=m;
  if(s.crashT<=0)W.pot+=WW90.rate*W.mult*clamp(s.v/520,.55,1.6)*dt;
- wwHeli();
+
  // collisions + near misses with oncoming traffic
  if(s.crashT<=0&&!(s.amG>0)&&s.wwOpp){const pl=PLN();for(const c of s.opp){const cl=-c.ol-1,front=c.off-c.len,h=carH(c);
   if(cl===pl&&Math.abs(OPPW[c.ol]-s.lw)<48&&s.x+118>front+6&&s.x+10<c.off-6&&s.y<h-4){c.hit=1;c.v=0;s.x=Math.min(s.x,front-124);s.v=0;crash('HEAD-ON! -3s',null);if(s.crashT>0){wwEndCrash(s);W.crX=s.x;}return;}
@@ -9955,7 +9955,7 @@ function r97Ground(lo,hi){
   const t=s.time,p=(t*1.3)%1;
   ctx.save();
   for(let i=0;i<6;i++){
-   const x=s.x+280+i*220;if(x>G-40)break;
+   const x=s.x+280+i*220;if(x>25240)break;
    const k=((i/6-p)%1+1)%1;ctx.globalAlpha=.35+.6*(1-k);
    if(typeof lxArrowG==='function')lxArrowG(x,252,'#46ff86',1);
   }
@@ -9971,10 +9971,6 @@ function r97Ground(lo,hi){
   ctx.fillStyle='#c45a1a';iQuad(G-10,G+20,-16,206,0);ctx.fill();
  }
  // mainline dead-end after the gore if you miss Exit 46
- const EX=LEVEL+30;
- if(hi>=LEVEL-40&&lo<=EX+80){
-  ctx.fillStyle='#3a3a42';iQuad(LEVEL-20,EX+40,-18,210,0);ctx.fill();
- }
 }
 function r97Sign(x,w,h,title,sub,col){
  pole(x,w,h,'#3a3a40');
@@ -11289,5 +11285,108 @@ if(typeof window.FJ98!=='undefined'){
 
 window.FJ100={deck:deck100,land:landEnds100,onceErr};
 })();
+
+// ===== v101 · remove deck/ramp/flyover "extensions" on 1-1 / 1-2 / 1-3 =====
+(function(){
+const on1=()=>typeof LV!=='undefined'&&LV===1;
+// peel-off ramps that dropped from the deck ends to the ground / merged into the freeway
+if(typeof b89RampDraw==='function'){const o=b89RampDraw;b89RampDraw=function(){if(on1())return;return o.apply(this,arguments);};}
+if(typeof b89RampShadow==='function'){const o=b89RampShadow;b89RampShadow=function(){if(on1())return;return o.apply(this,arguments);};}
+// far-side flyover pieces
+if(typeof lax84Flyover==='function'){const o=lax84Flyover;lax84Flyover=function(){if(on1())return;return o.apply(this,arguments);};}
+window.FJ101={};
+})();
+
+// ===== v101 · 1-3 jump ramp redraw (visual only; f86Launch / miss97 logic untouched) =====
+// curved kicker profile, steel deck with painted shading, hazard chevrons, side curbs + guard rails,
+// truss supports under the open flank, ground shadow and a flashing lip beacon. No lights, no per-frame path rebuilds:
+// ~12 slices x a handful of polys, culled to the visible span.
+function ramp101(lo,hi,a,b){
+ const H=36,w0=205,w1=307,wm=256,N=14,span=b-a;
+ const hf=x=>{const t=Math.max(0,Math.min(1,(x-a)/span));return H*Math.pow(t,1.7);};
+ const r0=Math.max(lo,a-20),r1=Math.min(hi,b+60);if(r1<=r0)return;
+ const mix=(c1,c2,t)=>{const p=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];const A=p(c1),B=p(c2);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';};
+ const xs=[];for(let i=0;i<=N;i++)xs.push(a+span*i/N);
+ // 1) ground shadow: soft, cast down-track and toward the viewer
+ ctx.fillStyle='rgba(8,12,20,.30)';iPoly([[a,w1-4,0],[b+34,w1+6,0],[b+34,w1+30,0],[a+30,w1+22,0]]);ctx.fill();
+ ctx.fillStyle='rgba(8,12,20,.20)';iPoly([[a+60,w0,0],[b,w0,0],[b,w1,0],[a+60,w1,0]]);ctx.fill();
+ // 2) open flank (+w side facing the camera): dark steel plate with truss struts
+ for(let i=0;i<N;i++){const xa=xs[i],xb=xs[i+1];if(xb<lo-20||xa>hi+20)continue;
+  ctx.fillStyle=mix('#3a424a','#59626c',i/N);iPoly([[xa,w1,0],[xb,w1,0],[xb,w1,hf(xb)-5],[xa,w1,hf(xa)-5]]);ctx.fill();}
+ ctx.strokeStyle='#202830';ctx.lineWidth=2;ctx.beginPath();
+ for(let i=0;i<N;i++){const xa=xs[i],xb=xs[i+1];if(xb<lo-20||xa>hi+20)continue;
+  const ha=hf(xa)-5,hb=hf(xb)-5;if(hb<4)continue;
+  ctx.moveTo(ipx(xa,w1),ipy(xa,w1,0));ctx.lineTo(ipx(xb,w1),ipy(xb,w1,hb));
+  ctx.moveTo(ipx(xa,w1),ipy(xa,w1,Math.max(0,ha)));ctx.lineTo(ipx(xb,w1),ipy(xb,w1,0));}
+ ctx.stroke();
+ // vertical posts + footing pads
+ for(let i=1;i<=N;i+=1){const x=xs[i];if(x<lo-20||x>hi+20)continue;const h=hf(x)-5;if(h<5)continue;
+  ctx.fillStyle='#7a838c';iBox(x-3,x+3,w1-2,w1+4,0,h,'#98a1aa','#4b535b','#6a737c');
+  ctx.fillStyle='#2a2f35';iQuad(x-9,x+9,w1-6,w1+10,0.4);ctx.fill();}
+ // 3) deck top: curved, one slice per segment, shaded lighter toward the lip
+ for(let i=0;i<N;i++){const xa=xs[i],xb=xs[i+1];if(xb<lo-20||xa>hi+20)continue;
+  const ha=hf(xa),hb=hf(xb),k=i/N;
+  ctx.fillStyle=mix('#323a44','#5f6b77',k);iPoly([[xa,w0,ha],[xb,w0,hb],[xb,w1,hb],[xa,w1,ha]]);ctx.fill();
+  // centre tread (slightly brighter) so the surface reads as a metal plate, not a flat sticker
+  ctx.fillStyle=mix('#3b4550','#6e7b88',k);iPoly([[xa,w0+12,ha+.4],[xb,w0+12,hb+.4],[xb,w1-12,hb+.4],[xa,w1-12,ha+.4]]);ctx.fill();}
+ // 4) hazard chevrons (yellow/black), pointing up-ramp
+ const cs=26,cd=22;
+ for(let x=Math.ceil(Math.max(r0,a+30)/cs)*cs;x<Math.min(r1,b-34);x+=cs){
+  const yel=(Math.round(x/cs)%2)===0;ctx.fillStyle=yel?'#f4c430':'#171a1f';
+  const xa=x,xb=x+cs*.5;
+  iPoly([[xa,w0+3,hf(xa)+.6],[xb,w0+3,hf(xb)+.6],[xb+cd,wm,hf(xb+cd)+.6],[xa+cd,wm,hf(xa+cd)+.6]]);ctx.fill();
+  iPoly([[xa+cd,wm,hf(xa+cd)+.6],[xb+cd,wm,hf(xb+cd)+.6],[xb,w1-3,hf(xb)+.6],[xa,w1-3,hf(xa)+.6]]);ctx.fill();}
+ // 5) side curbs (raised lips) + guard rails with posts
+ for(const w of [w0,w1-8]){
+  for(let i=0;i<N;i++){const xa=xs[i],xb=xs[i+1];if(xb<lo-20||xa>hi+20)continue;const ha=hf(xa),hb=hf(xb);
+   ctx.fillStyle=w===w0?'#d7ccb0':'#f2e3a6';iPoly([[xa,w,ha+7],[xb,w,hb+7],[xb,w+8,hb+7],[xa,w+8,ha+7]]);ctx.fill();
+   ctx.fillStyle=w===w0?'#8d836a':'#b5a468';iPoly([[xa,w+8,ha],[xb,w+8,hb],[xb,w+8,hb+7],[xa,w+8,ha+7]]);ctx.fill();}}
+ for(let i=1;i<N;i+=2){const x=xs[i];if(x<lo-20||x>hi+20)continue;
+  for(const w of [w0+2,w1-6]){const h=hf(x);iBox(x-2,x+2,w,w+4,h,h+24,'#e8e2cf','#7c7766','#a39d88');}}
+ ctx.strokeStyle='#e9e4d2';ctx.lineWidth=3;
+ for(const w of [w0+4,w1-4]){ctx.beginPath();let f=1;for(let i=1;i<N;i+=2){const x=xs[i];if(x<lo-60||x>hi+60)continue;const X=ipx(x,w),Y=ipy(x,w,hf(x)+22);f?ctx.moveTo(X,Y):ctx.lineTo(X,Y);f=0;}ctx.stroke();}
+ // 6) lip: bright nosing + flashing beacons
+ if(b>lo-40&&b<hi+40){
+  ctx.fillStyle='#ffd94a';iPoly([[b-10,w0,H+.8],[b,w0,H+.8],[b,w1,H+.8],[b-10,w1,H+.8]]);ctx.fill();
+  ctx.fillStyle='#141619';iPoly([[b-4,w0,H+1],[b,w0,H+1],[b,w1,H+1],[b-4,w1,H+1]]);ctx.fill();
+  const on=(Math.sin(state.time*9)>0);
+  for(const w of [w0+4,w1-4]){const X=ipx(b-6,w),Y=ipy(b-6,w,H+30);ctx.fillStyle='#2b2f34';ctx.fillRect(X-1.5,Y,3,ipy(b-6,w,H)-Y);
+   ctx.fillStyle=on?'#ffb126':'#8a5a1a';ctx.beginPath();ctx.arc(X,Y,4,0,TAU);ctx.fill();
+   if(on&&typeof glow==='function')glow(X,Y,26,'rgba(255,170,40,.55)');}
+ }
+}
+
+// ===== v101 · slow, floaty levitation descent (t223u) =====
+// (1) Normal jumps / air: while descending (vy<0) use ~1/3 of the fall gravity and a lower terminal speed,
+//     plus an eased (slower) landing approach below y=170. Rise (vy>0) unchanged.
+// (2) The x-scripted 1-3 ramp jump: reshape the path so the rise keeps its original length and the descent
+//     stretches to LEV101.ramp x longer (2.5x). Gentle hover bob near the top, fading before touchdown.
+// Zap-falls, crest bumps, ceiling/zero-g drives are untouched.
+const LEV101={fall:.34,land:.42,bob:5,ramp:2.5};
+(function(){
+const K=LEV101.fall;
+// (1) physics descent
+if(typeof airPhys==='function'){
+ const o=airPhys;
+ airPhys=function(s,dt){
+  if(s===state&&s.vy<=0&&s.crashT<=0&&!s.zapFall){
+   s.vy-=G_FLOAT*K*dt;s.vy-=s.vy*1.2*dt;if(s.vy<-FALL_MAX*K)s.vy=-FALL_MAX*K;s.y+=s.vy*dt;return;}
+  return o.apply(this,arguments);};
+}
+})();
+// (2) scripted ramp jump path: q = progress along x in [0,1]; remap so the apex sits earlier in q.
+function lev101Prof(p){return 36*(1-p)+250*Math.sin(Math.PI*p);}
+const LEV101_PA=(()=>{let b=0,bi=0;for(let i=0;i<=2000;i++){const p=i/2000,y=lev101Prof(p);if(y>b){b=y;bi=p;}}return bi;})();
+function lev101U(s,f){
+ const J=f.jump,L0=J.x1-J.x0,r=LEV101.ramp,pa=LEV101_PA,xA=J.x0+L0*pa,xE=xA+(J.x1-xA)*r;
+ if(J._xE!==xE){J._xE=xE;J._xA=xA;}
+ const q=clamp((s.x-J.x0)/(xE-J.x0),0,1),qa=(xA-J.x0)/(xE-J.x0);
+ let p=q<=qa?q/qa*pa:pa+(q-qa)/(1-qa)*(1-pa);
+ let y=lev101Prof(p);
+ // gentle hover bob: only on the descent, zero at apex and at touchdown
+ if(p>pa){const d=(p-pa)/(1-pa),env=Math.sin(Math.PI*Math.min(1,d))*Math.min(1,(1-d)*4);y+=LEV101.bob*env*Math.sin(d*Math.PI*3);}
+ s._lev101={p,q,y,xE};
+ return p;
+}
 
 </script></body></html>
